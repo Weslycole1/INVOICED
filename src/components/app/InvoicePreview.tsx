@@ -11,6 +11,12 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData }) => {
   // Helper for empty strings
   const displayValue = (val?: string) => (val && val.trim() !== '' ? val : '—');
 
+  const hasPaymentDetails = Boolean(
+    invoiceData.bankName.trim() ||
+    invoiceData.accountNumber.trim() ||
+    invoiceData.accountName.trim()
+  );
+
   // Calculates subtotal
   const subtotal = invoiceData.items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   
@@ -29,13 +35,31 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData }) => {
       {/* Top Section */}
       <div className="flex flex-col sm:flex-row justify-between items-start mb-10 gap-6 sm:gap-0">
         <div className="flex flex-col gap-1 w-full sm:w-1/2">
+          {invoiceData.businessLogo && (
+            <img
+              src={invoiceData.businessLogo}
+              alt="Business logo"
+              className="max-h-16 object-contain mb-2"
+            />
+          )}
           <h1 className="text-3xl font-bold text-gray-900">{displayValue(invoiceData.businessName)}</h1>
           <p className="text-sm text-gray-500 mt-2">{displayValue(invoiceData.businessEmail)}</p>
           <p className="text-sm text-gray-500">{displayValue(invoiceData.businessPhone)}</p>
           <p className="text-sm text-gray-500 whitespace-pre-wrap mt-1">{displayValue(invoiceData.businessAddress)}</p>
         </div>
         <div className="flex flex-col gap-1 w-full sm:w-1/2 sm:text-right">
-          <h2 className="text-4xl font-bold text-[#3B82F6] tracking-wider mb-2">INVOICE</h2>
+          <div className="flex items-center justify-end gap-3 mb-2">
+            <h2 className="text-4xl font-bold text-[#3B82F6] tracking-wider">INVOICE</h2>
+            {invoiceData.paymentStatus === 'PAID' ? (
+              <span className="bg-green-100 text-green-600 border border-green-300 px-3 py-1 rounded-full text-sm font-bold">
+                PAID
+              </span>
+            ) : (
+              <span className="bg-red-100 text-red-500 border border-red-300 px-3 py-1 rounded-full text-sm font-bold">
+                UNPAID
+              </span>
+            )}
+          </div>
           <p className="text-sm text-gray-500"><span className="font-medium mr-2">Invoice #:</span> {displayValue(invoiceData.invoiceNumber)}</p>
           <p className="text-sm text-gray-500"><span className="font-medium mr-2">Date:</span> {displayValue(invoiceData.invoiceDate)}</p>
           <p className="text-sm text-gray-500"><span className="font-medium mr-2">Due:</span> {displayValue(invoiceData.dueDate)}</p>
@@ -98,6 +122,27 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData }) => {
           </div>
         </div>
       </div>
+
+      {/* Payment Details Section */}
+      {hasPaymentDetails && (
+        <div className="mb-10">
+          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Payment Details</h3>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-gray-500 font-medium">Bank Name</span>
+              <span className="text-sm font-bold text-gray-900">{displayValue(invoiceData.bankName)}</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-gray-500 font-medium">Account Number</span>
+              <span className="text-sm font-bold text-gray-900">{displayValue(invoiceData.accountNumber)}</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-gray-500 font-medium">Account Name</span>
+              <span className="text-sm font-bold text-gray-900">{displayValue(invoiceData.accountName)}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer Notes section */}
       {(invoiceData.notes && invoiceData.notes.trim() !== '') && (

@@ -12,6 +12,23 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
     setInvoiceData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setInvoiceData(prev => ({ ...prev, businessLogo: '' }));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result;
+      if (typeof result === 'string') {
+        setInvoiceData(prev => ({ ...prev, businessLogo: result }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleItemChange = (index: number, field: keyof InvoiceItem, value: string | number) => {
     const newItems = [...invoiceData.items];
     newItems[index] = { ...newItems[index], [field]: value };
@@ -66,6 +83,20 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
             <textarea name="businessAddress" value={invoiceData.businessAddress} onChange={handleChange} rows={2} placeholder="123 Creative Street, Lagos" className={inputClass}></textarea>
           </div>
         </div>
+
+        <div className="mt-5">
+          <label className={labelClass}>Business Logo (Optional)</label>
+          <input type="file" accept="image/*" onChange={handleLogoUpload} className={inputClass} />
+          {invoiceData.businessLogo && (
+            <div className="mt-2">
+              <img
+                src={invoiceData.businessLogo}
+                alt="Business logo preview"
+                className="max-h-16 object-contain rounded-lg border border-[#374151]"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* SECTION 2 — Client Info */}
@@ -94,6 +125,34 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
           <div>
             <label className={labelClass}>Invoice Number</label>
             <input type="text" name="invoiceNumber" value={invoiceData.invoiceNumber} onChange={handleChange} placeholder="INV-001" className={inputClass} />
+
+            <div className="mt-5">
+              <label className={labelClass}>Payment Status</label>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setInvoiceData(prev => ({ ...prev, paymentStatus: 'UNPAID' }))}
+                  className={`flex-1 rounded-lg px-4 py-2 font-medium text-sm transition ${
+                    invoiceData.paymentStatus === 'UNPAID'
+                      ? 'bg-red-500 text-white'
+                      : 'border border-red-300 text-red-400'
+                  }`}
+                >
+                  UNPAID
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInvoiceData(prev => ({ ...prev, paymentStatus: 'PAID' }))}
+                  className={`flex-1 rounded-lg px-4 py-2 font-medium text-sm transition ${
+                    invoiceData.paymentStatus === 'PAID'
+                      ? 'bg-green-500 text-white'
+                      : 'border border-green-300 text-green-400'
+                  }`}
+                >
+                  PAID
+                </button>
+              </div>
+            </div>
           </div>
           <div>
             <label className={labelClass}>Currency</label>
@@ -229,6 +288,25 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
             />
           </div>
         </div>
+
+        <div className="mb-5">
+          <h4 className="text-[#10B981] text-xs font-bold tracking-widest uppercase mb-5">PAYMENT DETAILS</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div>
+              <label className={labelClass}>Bank Name</label>
+              <input type="text" name="bankName" value={invoiceData.bankName} onChange={handleChange} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Account Number</label>
+              <input type="text" name="accountNumber" value={invoiceData.accountNumber} onChange={handleChange} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Account Name</label>
+              <input type="text" name="accountName" value={invoiceData.accountName} onChange={handleChange} className={inputClass} />
+            </div>
+          </div>
+        </div>
+
         <div>
           <label className={labelClass}>Notes / Payment Terms</label>
           <textarea 

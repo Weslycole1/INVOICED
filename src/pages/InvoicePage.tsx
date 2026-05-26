@@ -11,6 +11,7 @@ const InvoicePage: React.FC = () => {
     businessEmail: '',
     businessAddress: '',
     businessPhone: '',
+    businessLogo: '',
     clientName: '',
     clientEmail: '',
     clientAddress: '',
@@ -18,6 +19,10 @@ const InvoicePage: React.FC = () => {
     invoiceDate: new Date().toISOString().split('T')[0],
     dueDate: '',
     notes: '',
+    bankName: '',
+    accountNumber: '',
+    accountName: '',
+    paymentStatus: 'UNPAID',
     taxRate: 0,
     currency: 'NGN',
     items: [

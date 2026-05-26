@@ -11,6 +11,7 @@ export interface InvoiceData {
   businessEmail: string;
   businessAddress: string;
   businessPhone: string;
+  businessLogo: string;
   clientName: string;
   clientEmail: string;
   clientAddress: string;
@@ -18,6 +19,10 @@ export interface InvoiceData {
   invoiceDate: string;
   dueDate: string;
   notes: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  paymentStatus: 'PAID' | 'UNPAID';
   taxRate: number;
   currency: 'NGN' | 'USD';
   items: InvoiceItem[];
