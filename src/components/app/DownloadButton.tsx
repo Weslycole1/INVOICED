@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import { generatePdfFromElement, printInvoice } from '../../lib/pdf';
 
 interface DownloadButtonProps {
   previewRef: React.RefObject<HTMLDivElement | null>;
+  filename?: string;
+  showPrint?: boolean;
 }
 
-const DownloadButton: React.FC<DownloadButtonProps> = ({ previewRef }) => {
+const DownloadButton: React.FC<DownloadButtonProps> = ({
+  previewRef,
+  filename = 'invoice.pdf',
+  showPrint = true,
+}) => {
   const [isGenerating, setIsGenerating] = useState(false);
 
   const handleDownload = async () => {
@@ -14,25 +19,7 @@ const DownloadButton: React.FC<DownloadButtonProps> = ({ previewRef }) => {
 
     try {
       setIsGenerating(true);
-      const element = previewRef.current;
-      
-      // Capture canvas
-      const canvas = await html2canvas(element, { scale: 2 });
-      const imgData = canvas.toDataURL('image/png');
-      
-      // Initialize jsPDF
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      
-      // Calculate dimensions maintaining aspect ratio for A4
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const imgWidth = pdfWidth;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      
-      // Add image to PDF
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      
-      // Save PDF
-      pdf.save('invoice.pdf');
+      await generatePdfFromElement(previewRef.current, filename);
     } catch (error) {
       console.error('Error generating PDF:', error);
     } finally {
@@ -41,13 +28,25 @@ const DownloadButton: React.FC<DownloadButtonProps> = ({ previewRef }) => {
   };
 
   return (
-    <button
-      onClick={handleDownload}
-      disabled={isGenerating}
-      className={`bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-full font-medium px-6 py-2 transition-colors duration-200 shadow-lg shadow-blue-500/20 text-sm sm:text-base ${isGenerating ? 'opacity-70 cursor-not-allowed' : ''}`}
-    >
-      {isGenerating ? 'Generating...' : 'Download PDF'}
-    </button>
+    <div className="flex items-center gap-2">
+      {showPrint && (
+        <button
+          type="button"
+          onClick={() => printInvoice(previewRef)}
+          className="border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6] rounded-full font-medium px-4 py-2 transition-colors duration-200 text-sm"
+        >
+          Print
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={handleDownload}
+        disabled={isGenerating}
+        className={`bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-full font-medium px-6 py-2 transition-colors duration-200 shadow-lg shadow-blue-500/20 text-sm sm:text-base ${isGenerating ? 'opacity-70 cursor-not-allowed' : ''}`}
+      >
+        {isGenerating ? 'Generating...' : 'Download PDF'}
+      </button>
+    </div>
   );
 };
 

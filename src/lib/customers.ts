@@ -1,0 +1,89 @@
+import { supabase } from './supabase';
+import type { Customer } from '../types/database';
+
+export const fetchCustomers = async (userId: string, search?: string): Promise<Customer[]> => {
+  let query = supabase
+    .from('customers')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (search?.trim()) {
+    query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return data ?? [];
+};
+
+export const fetchCustomerById = async (id: string, userId: string): Promise<Customer | null> => {
+  const { data, error } = await supabase
+    .from('customers')
+    .select('*')
+    .eq('id', id)
+    .eq('user_id', userId)
+    .single();
+
+  if (error) return null;
+  return data;
+};
+
+export const createCustomer = async (
+  userId: string,
+  customer: Omit<Customer, 'id' | 'user_id' | 'created_at'>
+) => {
+  const { data, error } = await supabase
+    .from('customers')
+    .insert({ ...customer, user_id: userId })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+export const updateCustomer = async (
+  id: string,
+  customer: Partial<Omit<Customer, 'id' | 'user_id' | 'created_at'>>
+) => {
+  const { data, error } = await supabase
+    .from('customers')
+    .update(customer)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+export const deleteCustomer = async (id: string) => {
+  const { error } = await supabase.from('customers').delete().eq('id', id);
+  if (error) throw error;
+};
+
+export const fetchCustomerInvoices = async (customerId: string, userId: string) => {
+  const { data, error } = await supabase
+    .from('invoices')
+    .select('*, invoice_items(*)')
+    .eq('customer_id', customerId)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+};
+
+export const fetchCustomerStats = async (customerId: string, userId: string) => {
+  const invoices = await fetchCustomerInvoices(customerId, userId);
+  const totalRevenue = invoices
+    .filter((inv) => inv.status === 'paid')
+    .reduce((sum, inv) => sum + Number(inv.total), 0);
+
+  return {
+    invoiceCount: invoices.length,
+    totalRevenue,
+    invoices,
+  };
+};

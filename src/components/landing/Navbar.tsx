@@ -40,8 +40,14 @@ const Navbar: React.FC = () => {
             ))}
           </div>
 
-          {/* CTA Button */}
-          <div className="hidden md:flex flex-shrink-0 items-center">
+          {/* CTA Buttons */}
+          <div className="hidden md:flex flex-shrink-0 items-center gap-3">
+            <button
+              onClick={() => navigate('/login')}
+              className="text-gray-300 hover:text-white text-sm font-medium transition-colors duration-200"
+            >
+              Sign In
+            </button>
             <button 
               onClick={() => navigate('/invoice')}
               className="bg-[#3B82F6] hover:bg-[#2563EB] text-white px-6 py-2 rounded-full font-medium transition-colors duration-200"
