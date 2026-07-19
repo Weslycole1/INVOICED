@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { buttonPrimaryClass } from '../ui/formStyles';
 
 const CTA: React.FC = () => {
   const navigate = useNavigate();
@@ -17,9 +18,9 @@ const CTA: React.FC = () => {
           Join thousands of Nigerian freelancers already using Invoiced to bill clients faster.
         </p>
 
-        <button 
+        <button
           onClick={() => navigate('/invoice')}
-          className="bg-[#3B82F6] hover:bg-[#2563EB] text-white px-10 py-4 sm:px-12 sm:py-5 rounded-full text-lg font-bold transition-all duration-300 shadow-xl shadow-blue-900/20 mb-8 hover:-translate-y-1 hover:shadow-2xl hover:shadow-blue-900/40"
+          className={`${buttonPrimaryClass} mb-8 rounded-full px-10 py-4 text-lg sm:px-12 sm:py-5 shadow-xl shadow-blue-900/20 hover:-translate-y-1 hover:shadow-2xl hover:shadow-blue-900/40`}
         >
           Create Your Free Invoice Now
         </button>

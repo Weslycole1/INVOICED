@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import StatusBadge from '../../components/ui/StatusBadge';
-import { inputClass } from '../../components/ui/formStyles';
+import { buttonPrimaryClass, buttonSecondaryClass, inputClass } from '../../components/ui/formStyles';
 import { useAuth } from '../../contexts/AuthContext';
 import { fetchCustomerById, fetchCustomerStats, updateCustomer } from '../../lib/customers';
 import type { Customer, InvoiceStatus } from '../../types/database';
@@ -55,7 +55,7 @@ const CustomerDetailPage: React.FC = () => {
       title={customer.name}
       actions={
         <div className="flex gap-2">
-          <button onClick={() => setEditing(!editing)} className="border border-[#374151] text-[#9CA3AF] hover:text-white rounded-lg px-4 py-2 text-sm transition-colors">
+          <button onClick={() => setEditing(!editing)} className={`${buttonSecondaryClass} w-auto px-4 py-2.5`}>
             {editing ? 'Cancel' : 'Edit'}
           </button>
           <Link to="/invoice" className="bg-[#3B82F6] text-white rounded-lg px-4 py-2 text-sm font-medium">
@@ -74,7 +74,7 @@ const CustomerDetailPage: React.FC = () => {
                 <input value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputClass} />
                 <input value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className={inputClass} />
                 <input value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} className={inputClass} />
-                <button onClick={handleSave} className="bg-[#10B981] text-white rounded-lg px-4 py-2 text-sm w-full">Save</button>
+                <button onClick={handleSave} className={`${buttonPrimaryClass} bg-[#10B981] hover:bg-[#059669]`}>Save</button>
               </div>
             ) : (
               <div className="space-y-2 text-sm">

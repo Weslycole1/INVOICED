@@ -10,6 +10,7 @@ import AppLayout from '../components/layout/AppLayout';
 import { useAuth } from '../contexts/AuthContext';
 import type { InvoiceData } from '../types/invoice';
 import type { InvoiceTemplate } from '../types/database';
+import { buttonPrimaryClass, buttonSecondaryClass, surfaceCardClass } from '../components/ui/formStyles';
 import { createDefaultInvoiceData, calculateInvoiceTotals } from '../lib/invoiceUtils';
 import {
   fetchInvoiceById,
@@ -134,14 +135,14 @@ const InvoicePage: React.FC = () => {
           <button
             onClick={() => handleSave(true)}
             disabled={saving}
-            className="border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6] rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+            className={`${buttonSecondaryClass} w-auto px-4 py-2.5`}
           >
             Save Draft
           </button>
           <button
             onClick={() => handleSave(false)}
             disabled={saving}
-            className="bg-[#10B981] hover:bg-[#059669] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+            className={`${buttonPrimaryClass} w-auto bg-[#10B981] hover:bg-[#059669] px-4 py-2.5`}
           >
             {saving ? 'Saving...' : 'Save Invoice'}
           </button>
@@ -155,13 +156,13 @@ const InvoicePage: React.FC = () => {
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
-        <div className="w-full lg:w-[45%] flex flex-col gap-6">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 sm:p-8 shadow-lg shadow-black/20">
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] xl:items-start xl:gap-8">
+        <div className="flex w-full flex-col gap-6">
+          <div className={`${surfaceCardClass} p-5 sm:p-7 lg:p-8`}>
             <InvoiceForm invoiceData={invoiceData} setInvoiceData={setInvoiceData} />
           </div>
 
-          <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 shadow-lg shadow-black/20">
+          <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/80 p-5 shadow-[0_20px_60px_rgba(2,6,23,0.25)] sm:p-6">
             <TemplateSelector value={template} onChange={setTemplate} />
           </div>
 
@@ -172,8 +173,8 @@ const InvoicePage: React.FC = () => {
           />
 
           {shareToken && savedId && (
-            <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 shadow-lg shadow-black/20">
-              <h3 className="text-white font-bold mb-3">Share Invoice</h3>
+            <div className={`${surfaceCardClass} p-6`}>
+              <h3 className="mb-3 text-white font-bold">Share Invoice</h3>
               <ShareInvoiceButton
                 shareToken={shareToken}
                 invoiceNumber={invoiceData.invoiceNumber}
@@ -184,9 +185,12 @@ const InvoicePage: React.FC = () => {
           )}
         </div>
 
-        <div className="w-full lg:w-[55%] sticky top-24">
-          <h2 className="text-xl font-bold text-white mb-6">Live Preview</h2>
-          <div ref={previewRef}>
+        <div className="w-full xl:sticky xl:top-24 xl:self-start">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-white">Live Preview</h2>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9CA3AF]">Real-time</span>
+          </div>
+          <div ref={previewRef} className="overflow-hidden rounded-[24px] border border-[#1F2937]/80 bg-[#0B1220] p-2 shadow-[0_30px_80px_-30px_rgba(2,6,23,0.65)] sm:p-3">
             <InvoicePreview invoiceData={invoiceData} template={template} />
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { buttonPrimaryClass, buttonSecondaryClass } from '../ui/formStyles';
 
 const Hero: React.FC = () => {
   const navigate = useNavigate();
@@ -18,13 +19,13 @@ const Hero: React.FC = () => {
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-          <button 
+          <button
             onClick={() => navigate('/invoice')}
-            className="w-full sm:w-auto bg-[#3B82F6] hover:bg-[#2563EB] text-white px-8 py-3.5 rounded-full font-medium transition-colors duration-200"
+            className={`${buttonPrimaryClass} w-full sm:w-auto rounded-full px-8 py-3.5`}
           >
             Create Invoice Free
           </button>
-          <button className="w-full sm:w-auto bg-transparent border border-white hover:bg-white/10 text-white px-8 py-3.5 rounded-full font-medium transition-colors duration-200">
+          <button className={`${buttonSecondaryClass} w-full sm:w-auto rounded-full border-white bg-transparent px-8 py-3.5 text-white hover:bg-white/10 hover:text-white`}>
             See How It Works
           </button>
         </div>

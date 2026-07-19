@@ -37,7 +37,11 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData, template =
   const currencySymbol = invoiceData.currency === 'USD' ? '$' : '₦';
   const styles = TEMPLATE_STYLES[template];
 
-  const displayValue = (val?: string) => (val && val.trim() !== '' ? val : '—');
+  const displayValue = (val?: string) => {
+    if (typeof val !== 'string') return '';
+    const trimmed = val.trim();
+    return trimmed !== '' ? val : '';
+  };
 
   const hasPaymentDetails = Boolean(
     invoiceData.bankName.trim() ||
@@ -93,7 +97,7 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData, template =
   );
 
   return (
-    <div className={`${styles.container} font-sans p-8 sm:p-12 w-full h-full max-w-4xl mx-auto rounded-sm flex flex-col`}>
+    <div className={`${styles.container} font-sans p-6 sm:p-10 lg:p-12 w-full h-full max-w-4xl mx-auto rounded-[24px] border border-gray-200/70 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.45)] flex flex-col overflow-hidden`}>
       {template === 'modern' ? (
         <div className={styles.headerBg}>{headerContent}</div>
       ) : (
@@ -136,9 +140,9 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData, template =
                 }`}
               >
                 <div className="col-span-6 text-sm text-gray-800 break-words pr-4">{displayValue(item.description)}</div>
-                <div className="col-span-2 text-right text-sm text-gray-600">{item.quantity || '—'}</div>
-                <div className="col-span-2 text-right text-sm text-gray-600">{item.rate ? `${currencySymbol}${formatNumber(item.rate)}` : '—'}</div>
-                <div className="col-span-2 text-right text-sm font-medium text-gray-800">{item.amount ? `${currencySymbol}${formatNumber(item.amount)}` : '—'}</div>
+                <div className="col-span-2 text-right text-sm text-gray-600">{item.quantity || ''}</div>
+                <div className="col-span-2 text-right text-sm text-gray-600">{item.rate ? `${currencySymbol}${formatNumber(item.rate)}` : ''}</div>
+                <div className="col-span-2 text-right text-sm font-medium text-gray-800">{item.amount ? `${currencySymbol}${formatNumber(item.amount)}` : ''}</div>
               </div>
             ))}
           </div>

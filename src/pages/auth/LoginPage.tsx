@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/auth/AuthLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { buttonPrimaryClass, errorClass, inputClass, labelClass } from '../../components/ui/formStyles';
+import { buttonPrimaryClass, errorClass, inputClass, labelClass, successClass } from '../../components/ui/formStyles';
 
 const LoginPage: React.FC = () => {
   const { signIn } = useAuth();
@@ -10,22 +10,25 @@ const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
     setLoading(true);
 
     const { error: authError } = await signIn(email, password);
     setLoading(false);
 
     if (authError) {
-      setError(authError.message);
+      setError(authError.message || 'We could not sign you in right now. Please check your credentials and try again.');
       return;
     }
 
-    navigate('/dashboard');
+    setSuccess('Signed in successfully. Redirecting…');
+    window.setTimeout(() => navigate('/dashboard'), 250);
   };
 
   return (
@@ -55,6 +58,7 @@ const LoginPage: React.FC = () => {
         </div>
 
         {error && <p className={errorClass}>{error}</p>}
+        {success && <p className={successClass}>{success}</p>}
 
         <button type="submit" disabled={loading} className={buttonPrimaryClass}>
           {loading ? 'Signing in...' : 'Sign In'}

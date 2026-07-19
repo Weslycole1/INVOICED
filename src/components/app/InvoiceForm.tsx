@@ -1,4 +1,5 @@
 import React from 'react';
+import { buttonSecondaryClass, fileInputClass, inputClass, labelClass } from '../ui/formStyles';
 import type { InvoiceData, InvoiceItem } from '../../types/invoice';
 
 interface InvoiceFormProps {
@@ -55,9 +56,6 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
     }));
   };
 
-  const inputClass = "bg-[#1F2937] border border-[#374151] text-white placeholder-[#6B7280] focus:border-[#3B82F6] outline-none rounded-lg px-3 py-2.5 w-full transition-colors";
-  const labelClass = "block text-sm text-[#9CA3AF] mb-1 font-medium";
-
   return (
     <div className="flex flex-col w-full h-full">
       {/* SECTION 1 — Your Business Info */}
@@ -86,13 +84,17 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
 
         <div className="mt-5">
           <label className={labelClass}>Business Logo (Optional)</label>
-          <input type="file" accept="image/*" onChange={handleLogoUpload} className={inputClass} />
+          <label className={fileInputClass}>
+            <span className="font-medium text-[#E5E7EB]">Upload logo</span>
+            <span className="text-xs text-[#9CA3AF]">PNG, JPG, or WEBP</span>
+            <input type="file" accept="image/*" onChange={handleLogoUpload} className="sr-only" />
+          </label>
           {invoiceData.businessLogo && (
-            <div className="mt-2">
+            <div className="mt-3 inline-flex rounded-xl border border-[#374151] bg-[#0B1220] p-2">
               <img
                 src={invoiceData.businessLogo}
                 alt="Business logo preview"
-                className="max-h-16 object-contain rounded-lg border border-[#374151]"
+                className="max-h-16 object-contain rounded-lg"
               />
             </div>
           )}
@@ -128,26 +130,18 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
 
             <div className="mt-5">
               <label className={labelClass}>Payment Status</label>
-              <div className="flex gap-3">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => setInvoiceData(prev => ({ ...prev, paymentStatus: 'UNPAID' }))}
-                  className={`flex-1 rounded-lg px-4 py-2 font-medium text-sm transition ${
-                    invoiceData.paymentStatus === 'UNPAID'
-                      ? 'bg-red-500 text-white'
-                      : 'border border-red-300 text-red-400'
-                  }`}
+                  className={`${buttonSecondaryClass} ${invoiceData.paymentStatus === 'UNPAID' ? 'border-red-400/60 bg-red-500/10 text-red-400' : ''}`}
                 >
                   UNPAID
                 </button>
                 <button
                   type="button"
                   onClick={() => setInvoiceData(prev => ({ ...prev, paymentStatus: 'PAID' }))}
-                  className={`flex-1 rounded-lg px-4 py-2 font-medium text-sm transition ${
-                    invoiceData.paymentStatus === 'PAID'
-                      ? 'bg-green-500 text-white'
-                      : 'border border-green-300 text-green-400'
-                  }`}
+                  className={`${buttonSecondaryClass} ${invoiceData.paymentStatus === 'PAID' ? 'border-emerald-400/60 bg-emerald-500/10 text-emerald-400' : ''}`}
                 >
                   PAID
                 </button>
@@ -156,18 +150,18 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
           </div>
           <div>
             <label className={labelClass}>Currency</label>
-            <div className="flex bg-[#1F2937] p-1 rounded-lg border border-[#374151] w-full mt-0.5">
+            <div className="mt-0.5 flex w-full rounded-xl border border-[#374151] bg-[#0B1220] p-1">
               <button 
                 type="button"
                 onClick={() => setInvoiceData(prev => ({ ...prev, currency: 'NGN' }))}
-                className={`flex-1 py-1.5 text-sm font-bold rounded-md transition-all ${invoiceData.currency === 'NGN' ? 'bg-[#3B82F6] text-white shadow' : 'text-[#9CA3AF] hover:text-white'}`}
+                className={`flex-1 min-h-[44px] py-1.5 text-sm font-semibold rounded-lg transition-all ${invoiceData.currency === 'NGN' ? 'bg-[#3B82F6] text-white shadow' : 'text-[#9CA3AF] hover:text-white'}`}
               >
                 NGN
               </button>
               <button 
                 type="button"
                 onClick={() => setInvoiceData(prev => ({ ...prev, currency: 'USD' }))}
-                className={`flex-1 py-1.5 text-sm font-bold rounded-md transition-all ${invoiceData.currency === 'USD' ? 'bg-[#3B82F6] text-white shadow' : 'text-[#9CA3AF] hover:text-white'}`}
+                className={`flex-1 min-h-[44px] py-1.5 text-sm font-semibold rounded-lg transition-all ${invoiceData.currency === 'USD' ? 'bg-[#3B82F6] text-white shadow' : 'text-[#9CA3AF] hover:text-white'}`}
               >
                 USD
               </button>
@@ -261,7 +255,7 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
         <button 
           type="button"
           onClick={addItem}
-          className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-[#1F2937] rounded-xl text-[#9CA3AF] font-medium hover:border-[#3B82F6] hover:text-[#3B82F6] hover:bg-[#3B82F6]/5 transition-all duration-200"
+          className="w-full flex items-center justify-center gap-2 min-h-[44px] py-3 border-2 border-dashed border-[#1F2937] rounded-xl text-[#9CA3AF] font-semibold hover:border-[#3B82F6] hover:text-[#3B82F6] hover:bg-[#3B82F6]/5 transition-all duration-200"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4"></path>

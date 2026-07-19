@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { buttonPrimaryClass, buttonSecondaryClass } from '../ui/formStyles';
 import { copyShareLink, shareInvoiceViaWhatsApp } from '../../lib/whatsapp';
 
 interface ShareInvoiceButtonProps {
@@ -29,14 +30,14 @@ const ShareInvoiceButton: React.FC<ShareInvoiceButtonProps> = ({
       <button
         type="button"
         onClick={() => shareInvoiceViaWhatsApp(shareToken, invoiceNumber, total, currency)}
-        className="bg-[#25D366] hover:bg-[#1da851] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+        className={`${buttonPrimaryClass} w-auto px-4 py-2.5 bg-[#25D366] hover:bg-[#1da851]`}
       >
         <span>WhatsApp</span>
       </button>
       <button
         type="button"
         onClick={handleCopy}
-        className="border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6] rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+        className={`${buttonSecondaryClass} w-auto px-4 py-2.5`}
       >
         {copied ? 'Copied!' : 'Copy Link'}
       </button>

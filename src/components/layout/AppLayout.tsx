@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { buttonPrimaryClass, buttonSecondaryClass } from '../ui/formStyles';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -20,6 +21,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title, actions }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const isAuthenticated = Boolean(user);
 
   const handleLogout = async () => {
     await signOut();
@@ -28,9 +30,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title, actions }) => {
 
   return (
     <div className="min-h-screen bg-[#0A0F1E] flex flex-col font-sans">
-      <div className="bg-[#060B18] border-b border-[#1F2937] sticky top-0 z-50">
-        <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-xl font-bold text-white hover:opacity-80 transition-opacity">
+      <div className="sticky top-0 z-50 border-b border-[#1F2937] bg-[#060B18]/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link to={isAuthenticated ? '/dashboard' : '/'} className="flex items-center gap-2 text-xl font-bold text-white transition-opacity hover:opacity-80">
             <span className="text-2xl">🧾</span>
             <span>Invoiced</span>
           </Link>
@@ -52,16 +54,29 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title, actions }) => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:block text-sm text-[#9CA3AF] truncate max-w-[150px]">
-              {user?.email}
-            </span>
-            <button
-              onClick={handleLogout}
-              className="text-sm text-[#9CA3AF] hover:text-white border border-[#374151] hover:border-[#3B82F6] rounded-lg px-3 py-1.5 transition-colors"
-            >
-              Logout
-            </button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {isAuthenticated ? (
+              <>
+                <span className="hidden sm:block max-w-[150px] truncate text-sm text-[#9CA3AF]">
+                  {user?.email}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className={`${buttonSecondaryClass} w-auto min-h-[40px] px-3 py-2`}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className={`${buttonSecondaryClass} w-auto min-h-[40px] px-3 py-2`}>
+                  Login
+                </Link>
+                <Link to="/signup" className={`${buttonPrimaryClass} w-auto min-h-[40px] px-3 py-2`}>
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -85,11 +100,11 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title, actions }) => {
         </div>
       </div>
 
-      <main className="flex-1 max-w-screen-2xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         {(title || actions) && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-center md:justify-between">
             {title && <h1 className="text-2xl font-bold text-white">{title}</h1>}
-            {actions && <div className="flex items-center gap-3">{actions}</div>}
+            {actions && <div className="flex flex-wrap items-center gap-2 sm:gap-3">{actions}</div>}
           </div>
         )}
         {children}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { buttonPrimaryClass, buttonSecondaryClass } from '../ui/formStyles';
 import { generatePdfFromElement, printInvoice } from '../../lib/pdf';
 
 interface DownloadButtonProps {
@@ -33,7 +34,7 @@ const DownloadButton: React.FC<DownloadButtonProps> = ({
         <button
           type="button"
           onClick={() => printInvoice(previewRef)}
-          className="border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6] rounded-full font-medium px-4 py-2 transition-colors duration-200 text-sm"
+          className={`${buttonSecondaryClass} w-auto rounded-full px-4 py-2.5`}
         >
           Print
         </button>
@@ -42,7 +43,7 @@ const DownloadButton: React.FC<DownloadButtonProps> = ({
         type="button"
         onClick={handleDownload}
         disabled={isGenerating}
-        className={`bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-full font-medium px-6 py-2 transition-colors duration-200 shadow-lg shadow-blue-500/20 text-sm sm:text-base ${isGenerating ? 'opacity-70 cursor-not-allowed' : ''}`}
+        className={`${buttonPrimaryClass} w-auto rounded-full px-6 py-2.5 shadow-lg shadow-blue-500/20 ${isGenerating ? 'opacity-70 cursor-not-allowed' : ''}`}
       >
         {isGenerating ? 'Generating...' : 'Download PDF'}
       </button>

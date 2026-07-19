@@ -7,10 +7,10 @@ interface EmptyStateProps {
 }
 
 const EmptyState: React.FC<EmptyStateProps> = ({ title, description, action }) => (
-  <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-    <div className="text-4xl mb-4">📭</div>
-    <h3 className="text-lg font-bold text-white mb-2">{title}</h3>
-    <p className="text-[#9CA3AF] text-sm max-w-sm mb-6">{description}</p>
+  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#1F2937] bg-[#111827]/70 px-6 py-16 text-center shadow-[0_20px_60px_rgba(2,6,23,0.3)]">
+    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#3B82F6]/20 bg-[#3B82F6]/10 text-2xl">📭</div>
+    <h3 className="mb-2 text-lg font-semibold text-white">{title}</h3>
+    <p className="mb-6 max-w-sm text-sm leading-6 text-[#9CA3AF]">{description}</p>
     {action}
   </div>
 );

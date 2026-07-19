@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import EmptyState from '../../components/ui/EmptyState';
-import { inputClass } from '../../components/ui/formStyles';
+import { buttonPrimaryClass, inputClass, surfaceCardClass } from '../../components/ui/formStyles';
 import { useAuth } from '../../contexts/AuthContext';
 import { fetchCustomers, deleteCustomer } from '../../lib/customers';
 import type { Customer } from '../../types/database';
@@ -55,20 +55,20 @@ const CustomersPage: React.FC = () => {
       actions={
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+          className={`${buttonPrimaryClass} w-auto px-4 py-2.5`}
         >
           {showForm ? 'Cancel' : '+ Add Customer'}
         </button>
       }
     >
       {showForm && (
-        <form onSubmit={handleCreate} className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onSubmit={handleCreate} className={`${surfaceCardClass} p-6 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4`}>
           <input type="text" placeholder="Name *" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className={inputClass} />
           <input type="email" placeholder="Email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputClass} />
           <input type="text" placeholder="Phone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className={inputClass} />
           <input type="text" placeholder="Address" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} className={inputClass} />
           <div className="sm:col-span-2">
-            <button type="submit" className="bg-[#10B981] hover:bg-[#059669] text-white rounded-lg px-6 py-2 text-sm font-medium transition-colors">
+            <button type="submit" className={`${buttonPrimaryClass} w-auto px-6 py-2.5 bg-[#10B981] hover:bg-[#059669]`}>
               Save Customer
             </button>
           </div>
@@ -98,7 +98,7 @@ const CustomersPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl overflow-hidden">
+        <div className={`${surfaceCardClass} overflow-hidden`}>
           {customers.map((customer) => (
             <div key={customer.id} className="flex items-center justify-between px-6 py-4 border-b border-[#1F2937] last:border-0 hover:bg-[#1F2937]/50 transition-colors">
               <Link to={`/customers/${customer.id}`} className="flex-1">

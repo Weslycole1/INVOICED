@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { buttonPrimaryClass } from '../ui/formStyles';
 import { isPaystackConfigured, isFlutterwaveConfigured, initiatePaystackPayment, initiateFlutterwavePayment, generatePaymentReference } from '../../lib/payments';
 import { markInvoicePaid } from '../../lib/invoices';
 
@@ -57,7 +58,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({ invoiceId, email, amount,
           type="button"
           disabled={loading}
           onClick={() => handlePayment('paystack')}
-          className="bg-[#00C3F7] hover:bg-[#00a8d6] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+          className={`${buttonPrimaryClass} w-auto min-h-[44px] bg-[#00C3F7] hover:bg-[#00a8d6] px-4 py-2.5`}
         >
           {loading ? 'Processing...' : 'Pay with Paystack'}
         </button>
@@ -67,7 +68,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({ invoiceId, email, amount,
           type="button"
           disabled={loading}
           onClick={() => handlePayment('flutterwave')}
-          className="bg-[#F5A623] hover:bg-[#d9901a] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+          className={`${buttonPrimaryClass} w-auto min-h-[44px] bg-[#F5A623] hover:bg-[#d9901a] px-4 py-2.5`}
         >
           {loading ? 'Processing...' : 'Pay with Flutterwave'}
         </button>

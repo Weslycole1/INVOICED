@@ -4,6 +4,7 @@ import AppLayout from '../../components/layout/AppLayout';
 import StatusBadge from '../../components/ui/StatusBadge';
 import EmptyState from '../../components/ui/EmptyState';
 import { useAuth } from '../../contexts/AuthContext';
+import { buttonPrimaryClass, surfaceCardClass } from '../../components/ui/formStyles';
 import { fetchInvoices, deleteInvoice, duplicateInvoice } from '../../lib/invoices';
 import type { InvoiceStatus, InvoiceWithRelations } from '../../types/database';
 
@@ -54,7 +55,7 @@ const InvoicesListPage: React.FC = () => {
     <AppLayout
       title="Invoices"
       actions={
-        <Link to="/invoice" className="bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors">
+        <Link to="/invoice" className={`${buttonPrimaryClass} w-auto px-4 py-2.5`}>
           + New Invoice
         </Link>
       }
@@ -64,7 +65,7 @@ const InvoicesListPage: React.FC = () => {
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               filter === f.value
                 ? 'bg-[#3B82F6] text-white'
                 : 'border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6]'
@@ -88,7 +89,7 @@ const InvoicesListPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl overflow-hidden">
+        <div className={`${surfaceCardClass} overflow-hidden`}>
           <div className="hidden sm:grid sm:grid-cols-12 gap-4 px-6 py-3 border-b border-[#1F2937] text-xs font-medium text-[#9CA3AF] uppercase tracking-wider">
             <div className="col-span-3">Invoice #</div>
             <div className="col-span-3">Client</div>

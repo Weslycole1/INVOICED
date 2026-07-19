@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { inputClass, labelClass } from '../ui/formStyles';
-import { generateItemFromText, generateDescription, suggestPricing } from '../../lib/ai';
+import { buttonPrimaryClass, buttonSecondaryClass, inputClass, labelClass } from '../ui/formStyles';
+import { generateItemFromText, generateDescription, suggestPricing, callOpenAI, getAIAvailabilityMessage } from '../../lib/ai';
 import type { InvoiceData } from '../../types/invoice';
 
 interface AIAssistantPanelProps {
@@ -13,29 +13,56 @@ const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({ invoiceData, onAddI
   const [input, setInput] = useState('');
   const [message, setMessage] = useState('');
 
-  const handleGenerateItem = () => {
-    const item = generateItemFromText(input);
+  const handleGenerateItem = async () => {
+    if (!input.trim()) {
+      setMessage('Enter a service description first.');
+      return;
+    }
+
+    const offlineMessage = getAIAvailabilityMessage();
+    if (offlineMessage) {
+      setMessage(`${offlineMessage} Using built-in suggestions.`);
+    }
+
+    const aiHint = await callOpenAI(`Turn this service description into a concise invoice item: ${input}`);
+    const item = generateItemFromText(aiHint ? `${input}\n${aiHint}` : input);
+
     if (!item) {
       setMessage('Could not parse input. Try: "I designed a website for a client worth ₦250,000"');
       return;
     }
+
     onAddItem(item);
     setMessage(`Added: ${item.description} — ${invoiceData.currency === 'USD' ? '$' : '₦'}${item.amount.toLocaleString()}`);
     setInput('');
   };
 
-  const handleSuggestPricing = () => {
+  const handleSuggestPricing = async () => {
     if (!input.trim()) {
       setMessage('Enter a service description first.');
       return;
     }
-    const price = suggestPricing(input, invoiceData.currency);
+
+    const offlineMessage = getAIAvailabilityMessage();
+    if (offlineMessage) {
+      setMessage(`${offlineMessage} Using built-in suggestions.`);
+    }
+
+    const aiHint = await callOpenAI(`Suggest a fair invoice price for this service and respond with just a number: ${input}`);
+    const parsed = aiHint ? Number(aiHint.replace(/[^0-9.]/g, '')) : NaN;
+    const price = Number.isFinite(parsed) && parsed > 0 ? parsed : suggestPricing(input, invoiceData.currency);
     const symbol = invoiceData.currency === 'USD' ? '$' : '₦';
     setMessage(`Suggested price: ${symbol}${price.toLocaleString()}`);
   };
 
-  const handleGenerateDescription = () => {
-    const desc = generateDescription(input || 'default');
+  const handleGenerateDescription = async () => {
+    const offlineMessage = getAIAvailabilityMessage();
+    if (offlineMessage) {
+      setMessage(`${offlineMessage} Using built-in suggestions.`);
+    }
+
+    const aiDescription = await callOpenAI(`Write a polished invoice note for this service: ${input || 'professional services'}`);
+    const desc = aiDescription?.trim() || generateDescription(input || 'default');
     onUpdateNotes(desc);
     setMessage('Invoice description added to notes.');
   };
@@ -60,21 +87,21 @@ const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({ invoiceData, onAddI
           <button
             type="button"
             onClick={handleGenerateItem}
-            className="bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+            className={`${buttonPrimaryClass} w-auto px-4 py-2.5`}
           >
             Generate Item
           </button>
           <button
             type="button"
             onClick={handleSuggestPricing}
-            className="border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6] rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+            className={`${buttonSecondaryClass} w-auto px-4 py-2.5`}
           >
             Suggest Pricing
           </button>
           <button
             type="button"
             onClick={handleGenerateDescription}
-            className="border border-[#374151] text-[#9CA3AF] hover:text-white hover:border-[#3B82F6] rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+            className={`${buttonSecondaryClass} w-auto px-4 py-2.5`}
           >
             Generate Description
           </button>

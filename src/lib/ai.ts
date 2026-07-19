@@ -157,3 +157,11 @@ export const callOpenAI = async (prompt: string): Promise<string | null> => {
     return null;
   }
 };
+
+export const getAIAvailabilityMessage = (): string | null => {
+  const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
+  if (!apiKey) {
+    return 'AI assistance is running in offline mode. You can still use the built-in invoice helpers.';
+  }
+  return null;
+};

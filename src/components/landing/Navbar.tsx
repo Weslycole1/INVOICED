@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { buttonPrimaryClass, buttonSecondaryClass } from '../ui/formStyles';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -44,13 +45,13 @@ const Navbar: React.FC = () => {
           <div className="hidden md:flex flex-shrink-0 items-center gap-3">
             <button
               onClick={() => navigate('/login')}
-              className="text-gray-300 hover:text-white text-sm font-medium transition-colors duration-200"
+              className={`${buttonSecondaryClass} w-auto min-h-[40px] px-4 py-2.5 bg-transparent`}
             >
               Sign In
             </button>
-            <button 
+            <button
               onClick={() => navigate('/invoice')}
-              className="bg-[#3B82F6] hover:bg-[#2563EB] text-white px-6 py-2 rounded-full font-medium transition-colors duration-200"
+              className={`${buttonPrimaryClass} w-auto min-h-[40px] px-5 py-2.5 rounded-full`}
             >
               Create Invoice Free
             </button>
@@ -92,9 +93,9 @@ const Navbar: React.FC = () => {
             </a>
           ))}
           <div className="px-3 py-3">
-            <button 
+            <button
               onClick={() => { setIsOpen(false); navigate('/invoice'); }}
-              className="w-full bg-[#3B82F6] hover:bg-[#2563EB] text-white px-6 py-2 rounded-full font-medium transition-colors duration-200"
+              className={`${buttonPrimaryClass} w-full rounded-full px-6 py-2.5`}
             >
               Create Invoice Free
             </button>

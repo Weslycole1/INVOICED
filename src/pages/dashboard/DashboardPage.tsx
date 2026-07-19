@@ -5,6 +5,7 @@ import StatCard from '../../components/ui/StatCard';
 import StatusBadge from '../../components/ui/StatusBadge';
 import EmptyState from '../../components/ui/EmptyState';
 import { useAuth } from '../../contexts/AuthContext';
+import { surfaceCardClass } from '../../components/ui/formStyles';
 import { fetchDashboardStats, fetchRecentInvoices, fetchTopCustomers } from '../../lib/analytics';
 import { generateBusinessInsights } from '../../lib/ai';
 import type { InvoiceStatus } from '../../types/database';
@@ -69,7 +70,7 @@ const DashboardPage: React.FC = () => {
       </div>
 
       {insights.length > 0 && (
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 mb-8">
+        <div className={`${surfaceCardClass} p-6 mb-8`}>
           <h2 className="text-white font-bold mb-4">✨ Business Insights</h2>
           <div className="space-y-3">
             {insights.map((insight, i) => (
