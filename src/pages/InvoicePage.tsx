@@ -12,6 +12,7 @@ import type { InvoiceData } from '../types/invoice';
 import type { InvoiceTemplate } from '../types/database';
 import { buttonPrimaryClass, buttonSecondaryClass, surfaceCardClass } from '../components/ui/formStyles';
 import { createDefaultInvoiceData, calculateInvoiceTotals } from '../lib/invoiceUtils';
+import { fetchCustomers } from '../lib/customers';
 import {
   fetchInvoiceById,
   fetchProfile,
@@ -19,6 +20,7 @@ import {
   saveInvoice,
   saveDraftInvoice,
 } from '../lib/invoices';
+import type { Customer } from '../types/database';
 
 const InvoicePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -34,6 +36,22 @@ const InvoicePage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(!!id);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const loadCustomers = async () => {
+      try {
+        const data = await fetchCustomers(user.id);
+        setCustomers(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    loadCustomers();
+  }, [user]);
 
   useEffect(() => {
     if (!user || !id) {
@@ -110,6 +128,14 @@ const InvoicePage: React.FC = () => {
     }
   };
 
+  const applyInvoiceUpdates = (updates: Partial<InvoiceData>) => {
+    setInvoiceData((prev) => ({
+      ...prev,
+      ...updates,
+      currency: updates.currency ?? prev.currency,
+    }));
+  };
+
   const handleAddAIItem = (item: { description: string; quantity: number; rate: number; amount: number }) => {
     setInvoiceData((prev) => ({
       ...prev,
@@ -158,6 +184,31 @@ const InvoicePage: React.FC = () => {
 
       <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] xl:items-start xl:gap-8">
         <div className="flex w-full flex-col gap-6">
+          <div className={`${surfaceCardClass} p-5 sm:p-6`}>
+            <label className="mb-2 block text-sm font-semibold text-[#9CA3AF]">Select existing customer</label>
+            <select
+              value={customerId ?? ''}
+              onChange={(e) => {
+                const selected = e.target.value;
+                setCustomerId(selected || null);
+                const chosen = customers.find((item) => item.id === selected);
+                if (chosen) {
+                  setInvoiceData((prev) => ({
+                    ...prev,
+                    clientName: chosen.full_name || 'Customer',
+                    clientEmail: chosen.email || prev.clientEmail,
+                    clientAddress: chosen.address || prev.clientAddress,
+                  }));
+                }
+              }}
+              className="w-full rounded-xl border border-[#374151] bg-[#0B1220] px-3 py-3 text-sm text-white outline-none"
+            >
+              <option value="">No customer selected</option>
+              {customers.map((customer) => (
+                <option key={customer.id} value={customer.id}>{customer.full_name}</option>
+              ))}
+            </select>
+          </div>
           <div className={`${surfaceCardClass} p-5 sm:p-7 lg:p-8`}>
             <InvoiceForm invoiceData={invoiceData} setInvoiceData={setInvoiceData} />
           </div>
@@ -170,6 +221,7 @@ const InvoicePage: React.FC = () => {
             invoiceData={invoiceData}
             onAddItem={handleAddAIItem}
             onUpdateNotes={(notes) => setInvoiceData((prev) => ({ ...prev, notes }))}
+            onPopulateInvoice={applyInvoiceUpdates}
           />
 
           {shareToken && savedId && (

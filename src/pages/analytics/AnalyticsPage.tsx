@@ -6,23 +6,64 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import { useAuth } from '../../contexts/AuthContext';
 import { fetchAnalytics } from '../../lib/analytics';
 import type { AnalyticsData } from '../../types/database';
+import { surfaceCardClass } from '../../components/ui/formStyles';
 
 const AnalyticsPage: React.FC = () => {
   const { user } = useAuth();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+
+    let isMounted = true;
+    setLoading(true);
+    setError(null);
 
     fetchAnalytics(user.id)
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .then((result) => {
+        if (isMounted) setData(result);
+      })
+      .catch((err) => {
+        console.error('Analytics fetch error:', err);
+        if (isMounted) setError(import.meta.env.DEV ? String(err.message || err) : 'We could not load analytics right now.');
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [user]);
 
-  if (loading || !data) {
-    return <AppLayout title="Analytics"><div className="text-[#9CA3AF] text-center py-20">Loading analytics...</div></AppLayout>;
+  if (loading) {
+    return (
+      <AppLayout title="Analytics">
+        <div className="animate-pulse space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="h-24 rounded-2xl border border-[#1F2937] bg-[#111827]/80" />
+            ))}
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <AppLayout title="Analytics">
+        <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/80 p-8 text-center text-[#9CA3AF]">
+          <p className="text-lg font-semibold text-white">No analytics available yet</p>
+          <p className="mt-2">{error ?? 'Create a few invoices to unlock reporting and trends.'}</p>
+        </div>
+      </AppLayout>
+    );
   }
 
   const monthLabels = data.monthlyRevenue.map((m) => {
@@ -32,86 +73,80 @@ const AnalyticsPage: React.FC = () => {
 
   return (
     <AppLayout title="Analytics">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
         <StatCard label="Total Invoices" value={data.totalInvoices} icon="🧾" />
-        <StatCard label="Avg Invoice Value" value={`₦${Math.round(data.averageInvoiceValue).toLocaleString()}`} icon="📊" accent="text-[#10B981]" />
-        <StatCard
-          label="Top Currency"
-          value={data.currencyStats.sort((a, b) => b.count - a.count)[0]?.currency || '—'}
-          icon="💱"
-        />
+        <StatCard label="Outstanding" value={`₦${Math.round(data.outstandingAmount).toLocaleString()}`} icon="⏳" accent="text-amber-400" />
+        <StatCard label="Monthly Income" value={`₦${Math.round(data.monthlyIncome).toLocaleString()}`} icon="💸" accent="text-[#10B981]" />
+        <StatCard label="Avg Invoice Value" value={`₦${Math.round(data.averageInvoiceValue).toLocaleString()}`} icon="📊" accent="text-[#3B82F6]" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6">
-          <h2 className="text-white font-bold mb-6">Monthly Revenue</h2>
+        <div className={`${surfaceCardClass} p-6`}>
+          <h2 className="text-white font-bold mb-6">Revenue Over Time</h2>
           {data.monthlyRevenue.length === 0 ? (
             <p className="text-[#9CA3AF] text-sm text-center py-8">No revenue data yet.</p>
           ) : (
-            <BarChart
-              data={data.monthlyRevenue.map((m, i) => ({
-                label: monthLabels[i],
-                value: m.revenue,
-              }))}
-              color="#10B981"
-              formatValue={(v) => `₦${v.toLocaleString()}`}
-            />
+            <BarChart data={data.monthlyRevenue.map((m, i) => ({ label: monthLabels[i], value: m.revenue }))} color="#10B981" formatValue={(v) => `₦${v.toLocaleString()}`} />
           )}
         </div>
 
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6">
-          <h2 className="text-white font-bold mb-6">Invoice Trends</h2>
+        <div className={`${surfaceCardClass} p-6`}>
+          <h2 className="text-white font-bold mb-6">Invoice Volume</h2>
           {data.monthlyRevenue.length === 0 ? (
             <p className="text-[#9CA3AF] text-sm text-center py-8">No trend data yet.</p>
           ) : (
-            <BarChart
-              data={data.monthlyRevenue.map((m, i) => ({
-                label: monthLabels[i],
-                value: m.count,
-              }))}
-              color="#3B82F6"
-            />
+            <BarChart data={data.monthlyRevenue.map((m, i) => ({ label: monthLabels[i], value: m.count }))} color="#3B82F6" />
           )}
         </div>
 
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6">
-          <h2 className="text-white font-bold mb-6">Payment Status</h2>
+        <div className={`${surfaceCardClass} p-6`}>
+          <h2 className="text-white font-bold mb-6">Outstanding Payments</h2>
           <div className="space-y-3">
-            {data.statusStats.map((stat) => (
-              <div key={stat.status} className="flex items-center justify-between">
+            {data.statusStats.filter((stat) => stat.status === 'pending' || stat.status === 'overdue').map((stat) => (
+              <div key={stat.status} className="flex items-center justify-between rounded-xl border border-[#1F2937] bg-[#0B1220] px-3 py-3">
                 <StatusBadge status={stat.status} />
                 <span className="text-white font-medium">{stat.count}</span>
               </div>
             ))}
+            {data.statusStats.filter((stat) => stat.status === 'pending' || stat.status === 'overdue').length === 0 && (
+              <p className="text-sm text-[#9CA3AF]">Everything is looking current.</p>
+            )}
           </div>
         </div>
 
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6">
+        <div className={`${surfaceCardClass} p-6`}>
           <h2 className="text-white font-bold mb-6">Top Customers</h2>
           {data.topCustomers.length === 0 ? (
             <p className="text-[#9CA3AF] text-sm text-center py-8">No customer data yet.</p>
           ) : (
-            <BarChart
-              data={data.topCustomers.map((c) => ({
-                label: c.name,
-                value: c.revenue,
-              }))}
-              color="#8B5CF6"
-              formatValue={(v) => `₦${v.toLocaleString()}`}
-            />
+            <div className="space-y-3">
+              {data.topCustomers.map((customer, index) => (
+                <div key={customer.id} className="flex items-center justify-between rounded-xl border border-[#1F2937] bg-[#0B1220] px-3 py-3">
+                  <div>
+                    <p className="text-white font-medium">{index + 1}. {customer.full_name}</p>
+                    <p className="text-[#9CA3AF] text-xs">{customer.invoiceCount} invoices</p>
+                  </div>
+                  <span className="text-[#10B981] font-semibold">₦{customer.revenue.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 lg:col-span-2">
-          <h2 className="text-white font-bold mb-6">Currency Usage</h2>
-          <div className="flex gap-8">
-            {data.currencyStats.map((c) => (
-              <div key={c.currency} className="text-center">
-                <p className="text-3xl font-bold text-white">{c.count}</p>
-                <p className="text-[#9CA3AF] text-sm">{c.currency}</p>
-              </div>
-            ))}
-          </div>
+        <div className={`${surfaceCardClass} p-6 lg:col-span-2`}>
+          <h2 className="text-white font-bold mb-6">Most Common Services</h2>
+          {data.topServices.length === 0 ? (
+            <p className="text-[#9CA3AF] text-sm text-center py-8">No service history yet.</p>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {data.topServices.map((service) => (
+                <div key={service.service} className="rounded-xl border border-[#1F2937] bg-[#0B1220] p-4">
+                  <p className="text-white font-medium">{service.service}</p>
+                  <p className="mt-1 text-sm text-[#9CA3AF]">{service.count} invoices • ₦{service.revenue.toLocaleString()}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </AppLayout>

@@ -21,7 +21,7 @@ export const invoiceRowToData = (
     businessAddress: profile?.business_address || '',
     businessPhone: profile?.business_phone || '',
     businessLogo: profile?.business_logo || '',
-    clientName: customer?.name || '',
+    clientName: customer?.full_name || '',
     clientEmail: customer?.email || '',
     clientAddress: customer?.address || '',
     invoiceNumber: invoice.invoice_number,
@@ -69,7 +69,7 @@ export const upsertCustomerFromInvoice = async (userId: string, invoiceData: Inv
 
   if (existingCustomerId) {
     await supabase.from('customers').update({
-      name: invoiceData.clientName,
+      full_name: invoiceData.clientName,
       email: invoiceData.clientEmail,
       address: invoiceData.clientAddress,
     }).eq('id', existingCustomerId);
@@ -78,7 +78,7 @@ export const upsertCustomerFromInvoice = async (userId: string, invoiceData: Inv
 
   const { data } = await supabase.from('customers').insert({
     user_id: userId,
-    name: invoiceData.clientName,
+    full_name: invoiceData.clientName,
     email: invoiceData.clientEmail,
     address: invoiceData.clientAddress,
   }).select().single();

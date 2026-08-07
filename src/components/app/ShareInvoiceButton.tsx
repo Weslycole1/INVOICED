@@ -6,7 +6,7 @@ interface ShareInvoiceButtonProps {
   shareToken: string;
   invoiceNumber: string;
   total: number;
-  currency: 'NGN' | 'USD';
+  currency: 'NGN' | 'USD' | 'EUR' | 'GBP';
 }
 
 const ShareInvoiceButton: React.FC<ShareInvoiceButtonProps> = ({

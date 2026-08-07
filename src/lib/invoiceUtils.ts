@@ -24,6 +24,19 @@ export const createDefaultInvoiceData = (overrides?: Partial<InvoiceData>): Invo
   ...overrides,
 });
 
+export const getCurrencySymbol = (currency?: string) => {
+  switch ((currency || 'NGN').toUpperCase()) {
+    case 'USD':
+      return '$';
+    case 'EUR':
+      return '€';
+    case 'GBP':
+      return '£';
+    default:
+      return '₦';
+  }
+};
+
 export const calculateInvoiceTotals = (invoiceData: InvoiceData) => {
   const subtotal = invoiceData.items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   const tax = (subtotal * (Number(invoiceData.taxRate) || 0)) / 100;

@@ -20,11 +20,12 @@ export interface Profile {
 export interface Customer {
   id: string;
   user_id: string;
-  name: string;
+  full_name: string;
   email: string | null;
   phone: string | null;
   address: string | null;
   created_at: string;
+  updated_at?: string | null;
 }
 
 export interface InvoiceItemRow {
@@ -46,7 +47,7 @@ export interface InvoiceRow {
   tax: number;
   total: number;
   tax_rate: number;
-  currency: 'NGN' | 'USD';
+  currency: 'NGN' | 'USD' | 'EUR' | 'GBP';
   invoice_date: string | null;
   due_date: string | null;
   notes: string | null;
@@ -71,6 +72,10 @@ export interface DashboardStats {
   paidCount: number;
   overdueCount: number;
   draftCount: number;
+  outstandingAmount: number;
+  unpaidCount: number;
+  paidPercentage: number;
+  monthlyRevenue: MonthlyRevenue[];
 }
 
 export interface MonthlyRevenue {
@@ -81,9 +86,15 @@ export interface MonthlyRevenue {
 
 export interface TopCustomer {
   id: string;
-  name: string;
+  full_name: string;
   revenue: number;
   invoiceCount: number;
+}
+
+export interface ServiceStat {
+  service: string;
+  count: number;
+  revenue: number;
 }
 
 export interface AnalyticsData {
@@ -93,4 +104,7 @@ export interface AnalyticsData {
   currencyStats: { currency: string; count: number }[];
   averageInvoiceValue: number;
   totalInvoices: number;
+  outstandingAmount: number;
+  monthlyIncome: number;
+  topServices: ServiceStat[];
 }

@@ -7,7 +7,7 @@ interface PaymentButtonProps {
   invoiceId: string;
   email: string;
   amount: number;
-  currency: 'NGN' | 'USD';
+  currency: 'NGN' | 'USD' | 'EUR' | 'GBP';
   onPaid?: () => void;
 }
 

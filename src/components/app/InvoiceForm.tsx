@@ -183,18 +183,22 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
         <h3 className="text-[#3B82F6] text-xs font-bold tracking-widest uppercase mb-5">Services / Items</h3>
         
         {/* Headers (Desktop only) */}
-        <div className="hidden sm:grid sm:grid-cols-12 gap-3 mb-3 px-1">
-          <div className="col-span-6 text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Description</div>
-          <div className="col-span-2 text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Qty</div>
-          <div className="col-span-2 text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Rate</div>
-          <div className="col-span-2 text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Amount</div>
+        <div className="hidden sm:block overflow-x-auto">
+          <div className="min-w-[760px]">
+            <div className="grid grid-cols-[minmax(0,1fr)_80px_140px_160px] gap-5 mb-3 px-1">
+              <div className="text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Description</div>
+              <div className="text-right text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Qty</div>
+              <div className="text-right text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Rate</div>
+              <div className="text-right text-[#9CA3AF] text-xs font-medium uppercase tracking-wider">Amount</div>
+            </div>
+          </div>
         </div>
 
         <div className="space-y-4 mb-5">
           {invoiceData.items.map((item, index) => (
-            <div key={item.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end sm:items-center bg-[#111827]/50 sm:bg-transparent p-4 sm:p-0 rounded-lg border border-[#1F2937] sm:border-none relative group">
+            <div key={item.id} className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_80px_140px_160px] gap-5 items-end sm:items-center bg-[#111827]/50 sm:bg-transparent p-4 sm:p-0 rounded-lg border border-[#1F2937] sm:border-none relative group">
               
-              <div className="col-span-1 sm:col-span-6">
+              <div>
                 <label className="sm:hidden block text-xs text-[#9CA3AF] mb-1">Description</label>
                 <input 
                   type="text" 
@@ -205,34 +209,34 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ invoiceData, setInvoiceData }
                 />
               </div>
 
-              <div className="col-span-1 sm:col-span-2">
+              <div>
                 <label className="sm:hidden block text-xs text-[#9CA3AF] mb-1">Qty</label>
                 <input 
                   type="number" 
                   min="1"
                   value={item.quantity} 
                   onChange={(e) => handleItemChange(index, 'quantity', e.target.value)} 
-                  className={inputClass} 
+                  className={`${inputClass} text-right`} 
                 />
               </div>
 
-              <div className="col-span-1 sm:col-span-2">
+              <div>
                 <label className="sm:hidden block text-xs text-[#9CA3AF] mb-1">Rate</label>
                 <input 
                   type="number" 
                   min="0"
                   value={item.rate} 
                   onChange={(e) => handleItemChange(index, 'rate', e.target.value)} 
-                  className={inputClass} 
+                  className={`${inputClass} text-right`} 
                 />
               </div>
 
-              <div className="flex items-center gap-3 col-span-1 sm:col-span-2">
+              <div className="flex items-center gap-3">
                 <div className="flex-1">
                   <label className="sm:hidden block text-xs text-[#9CA3AF] mb-1">Amount</label>
-                  <div className="bg-[#111827] border border-[#374151] text-[#9CA3AF] rounded-lg px-3 py-2.5 w-full flex items-center pointer-events-none overflow-hidden text-ellipsis">
+                  <div className="bg-[#111827] border border-[#374151] text-[#9CA3AF] rounded-lg px-3 py-2.5 w-full flex items-center justify-end gap-1 whitespace-nowrap text-right pointer-events-none">
                      <span>{invoiceData.currency === 'USD' ? '$' : '₦'}</span>
-                     <span className="ml-1 truncate">{Number(item.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                     <span>{Number(item.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
                   </div>
                 </div>
                 <div className="sm:absolute sm:right-[-40px] sm:top-1/2 sm:-translate-y-1/2 flex items-center justify-center -mt-[1px]">

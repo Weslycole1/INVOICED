@@ -24,6 +24,6 @@ export interface InvoiceData {
   accountName: string;
   paymentStatus: 'PAID' | 'UNPAID';
   taxRate: number;
-  currency: 'NGN' | 'USD';
+  currency: 'NGN' | 'USD' | 'EUR' | 'GBP';
   items: InvoiceItem[];
 }

@@ -14,7 +14,7 @@ export const isFlutterwaveConfigured = () => Boolean(import.meta.env.VITE_FLUTTE
 export interface PaymentInitParams {
   email: string;
   amount: number;
-  currency: 'NGN' | 'USD';
+  currency: 'NGN' | 'USD' | 'EUR' | 'GBP';
   reference: string;
   invoiceId: string;
   onSuccess: (reference: string) => void;

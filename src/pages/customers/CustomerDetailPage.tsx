@@ -13,7 +13,7 @@ const CustomerDetailPage: React.FC = () => {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [stats, setStats] = useState({ invoiceCount: 0, totalRevenue: 0, invoices: [] as Array<Record<string, unknown>> });
   const [editing, setEditing] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', address: '' });
+  const [formData, setFormData] = useState({ full_name: '', email: '', phone: '', address: '' });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,7 +26,8 @@ const CustomerDetailPage: React.FC = () => {
       ]);
       if (cust) {
         setCustomer(cust);
-        setFormData({ name: cust.name, email: cust.email || '', phone: cust.phone || '', address: cust.address || '' });
+        const displayName = cust.full_name || 'Customer';
+        setFormData({ full_name: displayName, email: cust.email || '', phone: cust.phone || '', address: cust.address || '' });
       }
       setStats(custStats);
       setLoading(false);
@@ -52,7 +53,7 @@ const CustomerDetailPage: React.FC = () => {
 
   return (
     <AppLayout
-      title={customer.name}
+      title={customer.full_name || 'Customer'}
       actions={
         <div className="flex gap-2">
           <button onClick={() => setEditing(!editing)} className={`${buttonSecondaryClass} w-auto px-4 py-2.5`}>
@@ -70,7 +71,7 @@ const CustomerDetailPage: React.FC = () => {
             <h2 className="text-white font-bold mb-4">Profile</h2>
             {editing ? (
               <div className="space-y-3">
-                <input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className={inputClass} />
+                <input value={formData.full_name} onChange={(e) => setFormData({ ...formData, full_name: e.target.value })} className={inputClass} />
                 <input value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputClass} />
                 <input value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className={inputClass} />
                 <input value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} className={inputClass} />

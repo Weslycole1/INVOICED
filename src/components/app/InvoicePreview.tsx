@@ -1,6 +1,7 @@
 import React from 'react';
 import type { InvoiceData } from '../../types/invoice';
 import type { InvoiceTemplate } from '../../types/database';
+import { getCurrencySymbol } from '../../lib/invoiceUtils';
 
 interface InvoicePreviewProps {
   invoiceData: InvoiceData;
@@ -34,7 +35,7 @@ const TEMPLATE_STYLES: Record<InvoiceTemplate, {
 };
 
 const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData, template = 'classic' }) => {
-  const currencySymbol = invoiceData.currency === 'USD' ? '$' : '₦';
+  const currencySymbol = getCurrencySymbol(invoiceData.currency);
   const styles = TEMPLATE_STYLES[template];
 
   const displayValue = (val?: string) => {
@@ -118,35 +119,39 @@ const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoiceData, template =
 
       <hr className="border-t border-gray-200 mb-8" />
 
-      <div className="w-full mb-8 flex-1">
-        <div className={`grid grid-cols-12 border-b py-2 mb-2 px-4 ${template === 'minimal' ? 'border-gray-300' : 'border-gray-200 shadow-sm'}`}>
-          <div className="col-span-6 text-xs font-bold text-gray-400 uppercase tracking-wider">Description</div>
-          <div className="col-span-2 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Qty</div>
-          <div className="col-span-2 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Rate</div>
-          <div className="col-span-2 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Amount</div>
-        </div>
+      <div className="w-full mb-8 flex-1 min-w-0">
+        <div className="w-full overflow-x-auto">
+          <div className="min-w-[760px]">
+            <div className={`grid grid-cols-[minmax(0,1fr)_80px_140px_160px] gap-5 border-b py-2 mb-2 px-4 ${template === 'minimal' ? 'border-gray-300' : 'border-gray-200 shadow-sm'}`}>
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Description</div>
+              <div className="text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Qty</div>
+              <div className="text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Rate</div>
+              <div className="text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Amount</div>
+            </div>
 
-        {invoiceData.items.length === 0 ? (
-          <div className="px-4 py-8 text-center text-sm text-gray-400 italic bg-gray-50 rounded">— No items added —</div>
-        ) : (
-          <div className="flex flex-col">
-            {invoiceData.items.map((item, index) => (
-              <div
-                key={item.id || index}
-                className={`grid grid-cols-12 py-3 px-4 border border-transparent rounded-sm ${
-                  template === 'minimal'
-                    ? 'border-b border-gray-100'
-                    : index % 2 === 0 ? 'bg-white' : 'bg-[#F9FAFB]'
-                }`}
-              >
-                <div className="col-span-6 text-sm text-gray-800 break-words pr-4">{displayValue(item.description)}</div>
-                <div className="col-span-2 text-right text-sm text-gray-600">{item.quantity || ''}</div>
-                <div className="col-span-2 text-right text-sm text-gray-600">{item.rate ? `${currencySymbol}${formatNumber(item.rate)}` : ''}</div>
-                <div className="col-span-2 text-right text-sm font-medium text-gray-800">{item.amount ? `${currencySymbol}${formatNumber(item.amount)}` : ''}</div>
+            {invoiceData.items.length === 0 ? (
+              <div className="px-4 py-8 text-center text-sm text-gray-400 italic bg-gray-50 rounded">— No items added —</div>
+            ) : (
+              <div className="flex flex-col">
+                {invoiceData.items.map((item, index) => (
+                  <div
+                    key={item.id || index}
+                    className={`grid grid-cols-[minmax(0,1fr)_80px_140px_160px] gap-5 py-3.5 px-4 border border-transparent rounded-sm ${
+                      template === 'minimal'
+                        ? 'border-b border-gray-100'
+                        : index % 2 === 0 ? 'bg-white' : 'bg-[#F9FAFB]'
+                    }`}
+                  >
+                    <div className="min-w-0 text-sm text-gray-800 break-words pr-3">{displayValue(item.description)}</div>
+                    <div className="text-right text-sm text-gray-600 whitespace-nowrap">{item.quantity || ''}</div>
+                    <div className="text-right text-sm text-gray-600 whitespace-nowrap">{item.rate ? `${currencySymbol}${formatNumber(item.rate)}` : ''}</div>
+                    <div className="text-right text-sm font-medium text-gray-800 whitespace-nowrap overflow-visible">{item.amount ? `${currencySymbol}${formatNumber(item.amount)}` : ''}</div>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       <div className="flex justify-end mb-12">

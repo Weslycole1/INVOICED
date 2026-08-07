@@ -14,7 +14,7 @@ export const generatePdfFromElement = async (
   const pdf = new jsPDF('p', 'mm', 'a4');
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  const marginMm = 10;
+  const marginMm = 12;
   const contentWidthMm = pageWidth - marginMm * 2;
   const contentHeightMm = pageHeight - marginMm * 2;
   const contentWidthPx = Math.round(contentWidthMm * MM_TO_PX);
@@ -26,6 +26,7 @@ export const generatePdfFromElement = async (
   const originalBackground = element.style.background;
   const originalOverflow = element.style.overflow;
   const originalDisplay = element.style.display;
+  const originalBoxSizing = element.style.boxSizing;
 
   try {
     element.style.width = `${contentWidthPx}px`;
@@ -34,14 +35,17 @@ export const generatePdfFromElement = async (
     element.style.background = '#ffffff';
     element.style.overflow = 'visible';
     element.style.display = 'block';
+    element.style.boxSizing = 'border-box';
 
     const clone = element.cloneNode(true) as HTMLElement;
+    clone.setAttribute('data-pdf-clone', 'true');
     clone.style.width = `${contentWidthPx}px`;
     clone.style.maxWidth = `${contentWidthPx}px`;
     clone.style.padding = '0';
     clone.style.background = '#ffffff';
     clone.style.overflow = 'visible';
     clone.style.display = 'block';
+    clone.style.boxSizing = 'border-box';
     clone.style.position = 'fixed';
     clone.style.left = '-9999px';
     clone.style.top = '0';
@@ -64,7 +68,7 @@ export const generatePdfFromElement = async (
 
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
-    const pageHeightPx = Math.max(1200, Math.round(contentHeightMm * MM_TO_PX * 2));
+    const pageHeightPx = Math.max(1400, Math.round(contentHeightMm * MM_TO_PX * 2));
 
     let offsetY = 0;
     let pageNumber = 0;
@@ -106,6 +110,7 @@ export const generatePdfFromElement = async (
     element.style.background = originalBackground;
     element.style.overflow = originalOverflow;
     element.style.display = originalDisplay;
+    element.style.boxSizing = originalBoxSizing;
 
     document.body.querySelectorAll<HTMLElement>('[data-pdf-clone]').forEach((node) => node.remove());
   }

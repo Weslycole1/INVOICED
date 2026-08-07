@@ -10,66 +10,165 @@ export interface AIInsight {
   message: string;
 }
 
-const parseNairaAmount = (text: string): number | null => {
-  const nairaMatch = text.match(/₦\s*([\d,]+(?:\.\d+)?)/i) || text.match(/([\d,]+(?:\.\d+)?)\s*(?:naira|ngn)/i);
-  if (nairaMatch) return Number(nairaMatch[1].replace(/,/g, ''));
-  return null;
+type ParsedCurrency = 'USD' | 'NGN' | 'GBP' | 'EUR';
+
+interface ParsedInvoiceDraft {
+  clientName?: string;
+  description?: string;
+  quantity?: number;
+  unitPrice?: number;
+  currency?: ParsedCurrency;
+  dueDate?: string;
+  notes?: string;
+}
+
+export const normalizeCurrency = (value?: string): ParsedCurrency => {
+  switch (value?.toLowerCase()) {
+    case 'usd':
+      return 'USD';
+    case 'gbp':
+      return 'GBP';
+    case 'eur':
+      return 'EUR';
+    default:
+      return 'NGN';
+  }
 };
 
-const parseDollarAmount = (text: string): number | null => {
-  const dollarMatch = text.match(/\$\s*([\d,]+(?:\.\d+)?)/i) || text.match(/([\d,]+(?:\.\d+)?)\s*(?:usd|dollars?)/i);
-  if (dollarMatch) return Number(dollarMatch[1].replace(/,/g, ''));
-  return null;
-};
-
-export const generateItemFromText = (input: string): GeneratedInvoiceItem | null => {
-  const text = input.trim().toLowerCase();
-  if (!text) return null;
-
-  const amount = parseNairaAmount(input) ?? parseDollarAmount(input) ?? null;
-
-  let description = 'Service';
-  if (text.includes('website')) description = 'Website Design';
-  else if (text.includes('logo')) description = 'Logo Design';
-  else if (text.includes('consult')) description = 'Consulting Services';
-  else if (text.includes('photo')) description = 'Photography Services';
-  else if (text.includes('video')) description = 'Video Production';
-  else if (text.includes('app')) description = 'App Development';
-  else if (text.includes('design')) description = 'Design Services';
-  else if (text.includes('develop')) description = 'Development Services';
-  else if (text.includes('write') || text.includes('content')) description = 'Content Writing';
-  else if (text.includes('market')) description = 'Marketing Services';
-
-  const worthMatch = text.match(/worth\s+(.+)/);
-  if (worthMatch && !text.includes('website') && !text.includes('logo')) {
-    description = worthMatch[1]
-      .replace(/₦[\d,]+/g, '')
-      .replace(/\$[\d,]+/g, '')
-      .replace(/[\d,]+/g, '')
-      .trim()
-      .replace(/^(a|an|the)\s+/i, '')
-      .split(' for ')[0]
-      .trim();
-
-    if (description) {
-      description = description.charAt(0).toUpperCase() + description.slice(1);
+const parseMoneyValue = (text: string): { amount: number; currency: ParsedCurrency } | null => {
+  const normalized = text.replace(/,/g, '').trim();
+  const toAmount = (amount: string, scale?: string) => {
+    const base = Number(amount);
+    if (!Number.isFinite(base)) return null;
+    switch (scale?.toLowerCase()) {
+      case 'k':
+        return base * 1000;
+      case 'm':
+        return base * 1000000;
+      case 'b':
+        return base * 1000000000;
+      default:
+        return base;
     }
+  };
+
+  const currencyMatch = normalized.match(/\b(usd|ngn|gbp|eur)\b/i);
+  const currency = currencyMatch ? normalizeCurrency(currencyMatch[1]) : undefined;
+
+  const symbolMatch = normalized.match(/(?:£|₦|\$|€)\s*(\d+(?:\.\d{1,2})?)(?:\s*(k|m|b))?/i);
+  if (symbolMatch) {
+    const amount = toAmount(symbolMatch[1], symbolMatch[2]);
+    const symbol = symbolMatch[0].trim().charAt(0);
+    const inferredCurrency = symbol === '$' ? 'USD' : symbol === '£' ? 'GBP' : symbol === '€' ? 'EUR' : 'NGN';
+    return amount === null ? null : { amount, currency: inferredCurrency };
   }
 
-  const quantityMatch = text.match(/(\d+)\s*(pages?|items?|hours?|days?|units?)/);
-  const quantity = quantityMatch ? Number(quantityMatch[1]) : 1;
+  const codeBeforeMatch = normalized.match(/\b(?:usd|ngn|gbp|eur)\s*(\d+(?:\.\d{1,2})?)(?:\s*(k|m|b))?/i);
+  if (codeBeforeMatch) {
+    const amount = toAmount(codeBeforeMatch[1], codeBeforeMatch[2]);
+    const inferredCurrency = normalizeCurrency(codeBeforeMatch[0].split(/[0-9]/)[0]);
+    return amount === null ? null : { amount, currency: inferredCurrency };
+  }
 
-  const rate = amount ?? 0;
+  const codeAfterMatch = normalized.match(/(\d+(?:\.\d{1,2})?)(?:\s*(k|m|b))?\s*(?:usd|ngn|gbp|eur)\b/i);
+  if (codeAfterMatch) {
+    const amount = toAmount(codeAfterMatch[1], codeAfterMatch[2]);
+    return amount === null ? null : { amount, currency: normalizeCurrency(codeAfterMatch[3]) };
+  }
+
+  const directMatch = normalized.match(/(?:^|[^\w])(\d+(?:\.\d{1,2})?)(?:\s*(k|m|b))?(?:\s*(?:usd|ngn|gbp|eur))?/i);
+  if (directMatch) {
+    const amount = toAmount(directMatch[1], directMatch[2]);
+    return amount === null ? null : { amount, currency: currency ?? 'NGN' };
+  }
+  return null;
+};
+
+const parseDate = (text: string): string | undefined => {
+  const dueDateMatch = text.match(/due(?:\s+date)?\s*(?:on|by)?\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/i);
+  if (dueDateMatch) return dueDateMatch[1];
+
+  const monthMatch = text.match(/due(?:\s+date)?\s*(?:on|by)?\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4})/i);
+  if (monthMatch) {
+    const parsed = new Date(monthMatch[1]);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().split('T')[0];
+  }
+
+  return undefined;
+};
+
+const parseClientName = (text: string): string | undefined => {
+  const patterns = [
+    /for\s+([A-Z][A-Za-z0-9.&'\-]+(?:\s+[A-Z][A-Za-z0-9.&'\-]+)*)/,
+    /client\s+([A-Z][A-Za-z0-9.&'\-]+(?:\s+[A-Z][A-Za-z0-9.&'\-]+)*)/i,
+    /to\s+([A-Z][A-Za-z0-9.&'\-]+(?:\s+[A-Z][A-Za-z0-9.&'\-]+)*)/,
+  ];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match) return match[1].trim();
+  }
+  return undefined;
+};
+
+const buildDescription = (text: string): string => {
+  const lower = text.toLowerCase();
+  if (lower.includes('website')) return 'Website Design';
+  if (lower.includes('logo')) return 'Logo Design';
+  if (lower.includes('consult')) return 'Consulting Services';
+  if (lower.includes('photo')) return 'Photography Services';
+  if (lower.includes('video')) return 'Video Production';
+  if (lower.includes('app')) return 'App Development';
+  if (lower.includes('design')) return 'Design Services';
+  if (lower.includes('develop')) return 'Development Services';
+  if (lower.includes('write') || lower.includes('content')) return 'Content Writing';
+  if (lower.includes('market')) return 'Marketing Services';
+  const worthMatch = lower.match(/worth\s+(.+)/);
+  if (worthMatch) {
+    return worthMatch[1].replace(/(?:\$|₦|€|£|usd|ngn|gbp|eur|[\d,\.])+\s*/gi, '').trim().replace(/^(a|an|the)\s+/i, '').split(' for ')[0].trim() || 'Professional Service';
+  }
+  return 'Professional Service';
+};
+
+export const parseInvoiceDraftFromText = (input: string): ParsedInvoiceDraft => {
+  const text = input.trim();
+  const money = parseMoneyValue(text);
+  const quantityMatch = text.match(/(\d+)\s*(pages?|items?|hours?|days?|units?)/i);
+  const quantity = quantityMatch ? Number(quantityMatch[1]) : 1;
+  const dueDate = parseDate(text);
+  const clientName = parseClientName(text);
+  const description = buildDescription(text);
+  const notes = text
+    .replace(/\s+/g, ' ')
+    .replace(/\b(?:for|client|due|by|on|worth|invoice)\b/gi, '')
+    .trim();
 
   return {
-    description: description || 'Service',
+    clientName,
+    description,
     quantity,
-    rate,
-    amount: quantity * rate,
+    unitPrice: money?.amount ?? undefined,
+    currency: money?.currency,
+    dueDate,
+    notes: notes.length > 0 ? notes : undefined,
   };
 };
 
-export const suggestPricing = (description: string, currency: 'NGN' | 'USD' = 'NGN'): number => {
+export const generateItemFromText = (input: string): GeneratedInvoiceItem | null => {
+  const text = input.trim();
+  if (!text) return null;
+
+  const draft = parseInvoiceDraftFromText(text);
+  const rate = draft.unitPrice ?? 0;
+
+  return {
+    description: draft.description || 'Service',
+    quantity: draft.quantity || 1,
+    rate,
+    amount: (draft.quantity || 1) * rate,
+  };
+};
+
+export const suggestPricing = (description: string, currency: ParsedCurrency = 'NGN'): number => {
   const text = description.toLowerCase();
   const isUSD = currency === 'USD';
   const multiplier = isUSD ? 1 : 1500;
